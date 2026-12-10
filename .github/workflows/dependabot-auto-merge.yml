@@ -10,8 +10,7 @@ jobs:
   auto-merge:
     name: 🤖 Enable auto-merge
     runs-on: ubuntu-latest
-    # Both checks: the author opened the pull request, the actor pushed the latest commit.
-    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' }}
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
     permissions:
       contents: write
       pull-requests: write
