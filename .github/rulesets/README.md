@@ -8,11 +8,11 @@ GitHub does **not** read ruleset definitions from files under `.github/rulesets/
 
 Each file is one **layer**. GitHub enforces every active ruleset that targets a branch and applies the strictest combination, so a project picks a protection **level** by importing a set of layers. It never edits a file:
 
-| Layer                         | Rules                                                                                              | Basic | Standard | Strict |
-| ----------------------------- | -------------------------------------------------------------------------------------------------- | :---: | :------: | :----: |
-| `protect-main-branch.json`    | pull request, the required `🧪 Test` check, no force-push or deletion                              |   ✓   |    ✓     |   ✓    |
-| `linear-history.json`         | linear history; repository admins bypass it in pull requests                                       |   ✓   |    ✓     |   ✓    |
-| `require-signed-commits.json` | signed commits                                                                                     |       |    ✓     |   ✓    |
+| Layer                         | Rules                                                                                                                                       | Basic | Standard | Strict |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | :---: | :------: | :----: |
+| `protect-main-branch.json`    | pull request, the required `🧪 Test` check, no force-push or deletion                                                                       |   ✓   |    ✓     |   ✓    |
+| `linear-history.json`         | linear history; repository admins bypass it in pull requests                                                                                |   ✓   |    ✓     |   ✓    |
+| `require-signed-commits.json` | signed commits                                                                                                                              |       |    ✓     |   ✓    |
 | `require-review.json`         | one approval, approval of the last push by someone else, resolved threads, stale reviews dismissed; Dependabot bypasses it in pull requests |       |          |   ✓    |
 
 `linear-history.json` is a separate layer so that repository admins can bypass it for a template sync: every pull request squashes, except a sync, which lands as a merge commit so that the template's commits stay in the project's history and the next sync starts where this one ended. Notes:
