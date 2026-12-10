@@ -48,6 +48,8 @@ This project uses npm scripts for all development tasks:
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) for all commit messages (e.g. `feat: ...`, `fix: ...`, `chore: ...`).
 
+In `peerigon/template`, a pull request description ends with the [Downstream fields](./docs/agents/pull-template.md#downstream-fields) that tell forks how to take the change in. Add one `Downstream-Action` or `Downstream-Manual` line for every step a fork must take beyond the diff (for example re-importing a ruleset); leave them out when every fork takes the diff unchanged.
+
 ## Template as a git remote
 
 Configure the `template` remote so it can **only be fetched**, never pushed to:
@@ -72,36 +74,4 @@ After that `gh pr create` targets the fork. The web UI keeps preselecting the up
 
 ## Pulling Updates from Template
 
-If the user is asking you to pull in updates from the template repository, follow the steps below.
-
-### Step 1: Merge Template Updates
-
-```bash
-git fetch template
-git merge --strategy-option theirs --no-commit template/main
-```
-
-This will:
-
-- Prefer template files in conflicts (`--strategy-option theirs`)
-- Stage changes without committing (`--no-commit`)
-
-### Step 2: Restore Project Specific Files
-
-Restore project-specific files and changes:
-
-- **package.json**: Restore original dependencies but keep the dependency updates from the template repository
-- **README.md**: Restore original project documentation
-- **AGENTS.md**: Restore project specific instructions and include changes from the template repository
-- **src/**: Restore project specific source code and include changes from the template repository
-- If a file has been deleted in **this** repository, **do not** restore it from the template repository.
-
-### Step 3: Verify and Clean Up
-
-1. Run `npm install` to update lockfile
-2. Run `npm test` to verify everything works
-3. Review `git status` and `git diff --staged` for unexpected changes
-
-### Step 4: Stage Changes
-
-**IMPORTANT**: Stage your changes, but **do not commit**. Ask the user to review the changes first.
+If the user is asking you to pull in updates from the template repository, run `git fetch template`, then follow `git show template/main:docs/agents/pull-template.md`, which is newer than this repository's copy. It triages every template commit and reads the Downstream fields of its description.
