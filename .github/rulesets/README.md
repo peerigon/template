@@ -15,7 +15,7 @@ Each file is one **layer**. GitHub enforces every active ruleset that targets a 
 | `require-signed-commits.json` | signed commits                                                                                                                              |       |    ✓     |   ✓    |
 | `require-review.json`         | one approval, approval of the last push by someone else, resolved threads, stale reviews dismissed; Dependabot bypasses it in pull requests |       |          |   ✓    |
 
-`linear-history.json` is a separate layer so that repository admins can bypass it for a template sync: every pull request squashes, except a sync, which lands as a merge commit so that the template's commits stay in the project's history and the next sync starts where this one ended. Notes:
+`linear-history.json` is a separate layer so that repository admins can bypass it for a template sync: every pull request squashes, except a sync, which lands as a merge commit so that the template's commits stay in the project's history and the next sync starts where this one ended ([`docs/agents/pull-template.md`](../../docs/agents/pull-template.md)). Notes:
 
 - `allowed_merge_methods` cannot be bypassed, so every layer allows `merge` and `squash`; `required_linear_history` alone rejects merge commits.
 - The bypass is silent. Admins squash every pull request but a template sync by convention.
