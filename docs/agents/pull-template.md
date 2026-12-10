@@ -37,7 +37,7 @@ A sync lands as a **merge commit**, never squashed. The template's commits then 
    git log --reverse --stat --format='%n=== %H%n%B' "$base"..template/main
    ```
 
-   Its [Downstream fields](#downstream-fields) are addressed to this project. The rest of the message describes the template change, and its other manual steps are addressed to the template maintainers: carry one over only when the same step applies here. Judge each commit against this project as it is now: the files it kept, renamed or deleted, its protection level, and its own changes to the same files.
+   Its [Downstream fields](#downstream-fields) are addressed to this project; a commit whose `Downstream-Applies-If` does not hold here gets the verdict **skip**, and its other Downstream lines do not apply. Commits older than the convention are listed under [Commits before Downstream fields](#commits-before-downstream-fields). The rest of the message describes the template change, and its other manual steps are addressed to the template maintainers: carry one over only when the same step applies here. Judge each commit against this project as it is now: the files it kept, renamed or deleted, its protection level, and its own changes to the same files.
 
    Give every commit one verdict:
    - **apply**: take the diff as it is.
@@ -67,7 +67,7 @@ A sync lands as a **merge commit**, never squashed. The template's commits then 
 
    Done when every **skip** and **adapt** row has its commit.
 
-6. **Verify.** Run `npm install` (harnesses that set `CI=true` would otherwise refuse to update the lockfile), then `npm test`. Commit the regenerated `package-lock.json`. Done when all of them pass and `git status` is clean.
+6. **Verify.** Run `npm install` to update the lockfile, then `npm test`. Commit the regenerated `package-lock.json`. Done when all of them pass and `git status` is clean.
 
 7. **Write the pull request description** to `$(git rev-parse --git-dir)/template-sync-pr.md`, so that it survives the session. The merge commit takes it as its body. It contains:
    - one paragraph summarising what the sync brings in
@@ -89,11 +89,11 @@ A sync lands as a **merge commit**, never squashed. The template's commits then 
 
 ## Downstream fields
 
-Lines in a template pull request description that tell a fork how to take the change in. The template squash-merges, so the description becomes the commit message. They go in one paragraph at the end of the description, one field per line, and each field may repeat. They are plain lines, not git trailers: GitHub appends `Co-authored-by` after them, which hides them from `git interpret-trailers`.
+Lines in a template pull request description that tell a fork how to take the change in. The template squash-merges, so the description becomes the commit message. They go in one paragraph at the very end of the description, after any attribution line, one field per line, and each field may repeat. For the fields to reach the commit, the repository's squash merge message must be the pull request body (`squash_merge_commit_message` is `PR_BODY`). They are plain lines, not git trailers: GitHub appends `Co-authored-by` after them, which hides them from `git interpret-trailers`.
 
 ```text
-Downstream-Applies-If: the project still has a CODEOWNERS file
-Downstream-Action: set `require_code_owner_review` to true in .github/rulesets/require-review.json
+Downstream-Applies-If: the project has its own required status checks
+Downstream-Action: add the project's check names to .github/rulesets/protect-main-branch.json
 Downstream-Manual: after merging, re-import .github/rulesets/protect-main-branch.json (.github/rulesets/README.md)
 ```
 
@@ -102,6 +102,12 @@ Downstream-Manual: after merging, re-import .github/rulesets/protect-main-branch
 - `Downstream-Manual`: what a human does outside the repository, and whether before or after merging.
 
 A template pull request with no Downstream fields asserts that every fork takes the diff unchanged and needs no manual step.
+
+## Commits before Downstream fields
+
+The template's pull requests only carry Downstream fields from this playbook onwards. The manual step of the earlier ones:
+
+- **[peerigon/template#150](https://github.com/peerigon/template/pull/150)** (layered rulesets): the single branch ruleset is split into stackable layers, and "Protect main branch" no longer requires signed commits. Ask the user for the protection level and re-import the layers (`.github/rulesets/README.md`); enable "Allow auto-merge" if the project uses Dependabot.
 
 ## Project-specific files
 

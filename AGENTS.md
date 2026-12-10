@@ -48,7 +48,7 @@ This project uses npm scripts for all development tasks:
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) for all commit messages (e.g. `feat: ...`, `fix: ...`, `chore: ...`).
 
-In `peerigon/template`, a pull request description ends with the [Downstream fields](./docs/agents/pull-template.md#downstream-fields) that tell forks how to take the change in. Add one `Downstream-Action` or `Downstream-Manual` line for every step a fork must take beyond the diff (for example re-importing a ruleset); leave them out when every fork takes the diff unchanged.
+In `peerigon/template`, a pull request description ends with the [Downstream fields](./docs/agents/pull-template.md#downstream-fields) that tell forks how to take the change in. Put them last, after any attribution line: `Downstream-Applies-If` for the condition under which a fork takes the change, `Downstream-Action` for every step its agent takes beyond the diff, `Downstream-Manual` for every step a human takes outside the repository (for example re-importing a ruleset). Leave them out when every fork takes the diff unchanged. Only the template's own pull requests carry them; a project removes this paragraph.
 
 ## Template as a git remote
 
