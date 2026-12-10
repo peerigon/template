@@ -1,0 +1,42 @@
+name: 🤖 Dependabot auto-merge
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    name: 🤖 Enable auto-merge
+    runs-on: ubuntu-latest
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: 🔍 Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: 🤖 Enable auto-merge
+        # Major updates need a human look.
+        if: ${{ steps.metadata.outputs.update-type != 'version-update:semver-major' }}
+        run: |
+          # `gh pr merge --auto` merges immediately when GitHub reports the pull request as mergeable.
+          # Without a required status check on main (rulesets not imported) that would skip the tests,
+          # and without "Allow auto-merge" the command fails.
+          if [ "$(gh api "repos/$REPO" --jq .allow_auto_merge)" != "true" ]; then
+            echo "::notice::Allow auto-merge is disabled, skipping"
+            exit 0
+          fi
+          if [ "$(gh api "repos/$REPO/rules/branches/$BASE" --jq '[.[] | select(.type == "required_status_checks")] | length')" = "0" ]; then
+            echo "::notice::$BASE has no required status check, skipping"
+            exit 0
+          fi
+          gh pr merge --auto --squash "$PR_URL"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.event.pull_request.base.ref }}
